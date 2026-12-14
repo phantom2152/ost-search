@@ -10,7 +10,7 @@ export default async function Home() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-8 px-4 py-6 sm:px-6">
+    <main className="min-h-screen w-full space-y-8 px-4 py-6 sm:px-6 lg:px-8">
       <AppHeader />
       <p className="text-sm text-muted">
         <span className="text-accent">$</span> search coming next

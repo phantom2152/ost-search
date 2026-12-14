@@ -14,7 +14,7 @@ export function AppHeader() {
       </a>
       <div className="flex items-center gap-4">
         <span className="text-sm text-muted">subtitle search</span>
-        <LogoutButton />
+        <LogoutButton variant="secondary" />
       </div>
     </header>
   );

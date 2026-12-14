@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
-export function LogoutButton() {
+type LogoutButtonProps = {
+  variant?: "primary" | "secondary" | "danger";
+};
+
+export function LogoutButton({ variant = "secondary" }: LogoutButtonProps) {
   const router = useRouter();
 
   async function logout() {
@@ -13,7 +17,7 @@ export function LogoutButton() {
   }
 
   return (
-    <Button onClick={logout} variant="danger">
+    <Button onClick={logout} variant={variant}>
       log out
     </Button>
   );
