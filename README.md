@@ -22,7 +22,7 @@ or send `Authorization: Bearer <password>` to protected `/api/v1` endpoints.
 ## API
 
 - `GET /api/v1/titles?query=...` searches movies and shows by name. Optional filters: `type`, `year`, `query_match`, and `full_search`.
-- `GET /api/v1/subtitles` accepts `query`, `moviehash`, `title_id`, `imdb_id`, or `tmdb_id`. Optional filters include `languages`, `season`, `episode`, and `page`; show episodes can use `parent_imdb_id` or `parent_tmdb_id` with season and episode.
+- `GET /api/v1/subtitles` accepts `query`, `moviehash`, `title_id` (a movie or episode), `parent_title_id` (a show), `imdb_id`, or `tmdb_id`. Optional filters include `languages`, `season`, `episode`, and `page`; show episodes can use `parent_imdb_id` or `parent_tmdb_id` with season and episode.
 - `POST /api/v1/subtitles/{fileId}/download` streams one subtitle file. Quota is returned in `X-Quota-Remaining` and `X-Quota-Reset`.
 
 Each subtitle result includes every file with its `downloadFileId` (the OpenSubtitles `file_id`, distinct from the subtitle's `id`).

@@ -32,6 +32,7 @@ type NormalizedSubtitle = {
     episode?: number;
     imdbId?: string;
     tmdbId?: string;
+    parentImdbId?: string;
   };
   files: Array<{ downloadFileId: number; fileName: string }>;
 };
@@ -357,6 +358,8 @@ export function normalizeSubtitles(
       if (episode !== undefined) details.episode = episode;
       if (imdbId) details.imdbId = imdbId;
       if (tmdbId) details.tmdbId = tmdbId;
+      const parentImdbId = stringValue(attributes.feature_details.parent_imdb_id);
+      if (parentImdbId) details.parentImdbId = parentImdbId;
       if (Object.keys(details).length) subtitle.feature = details;
     }
 
@@ -364,8 +367,8 @@ export function normalizeSubtitles(
       for (const file of attributes.files) {
         if (!isRecord(file)) return null;
         const downloadFileId = numberValue(file.file_id);
-        const fileName = stringValue(file.file_name);
-        if (!downloadFileId || !Number.isSafeInteger(downloadFileId) || !fileName) return null;
+        if (!downloadFileId || !Number.isSafeInteger(downloadFileId)) continue;
+        const fileName = stringValue(file.file_name) ?? `subtitle-${downloadFileId}.srt`;
         subtitle.files.push({ downloadFileId, fileName });
       }
     }

@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
   const query = queryParam?.trim().toLowerCase();
   const moviehash = moviehashParam?.trim().toLowerCase();
   const titleId = parseInteger(params.get("title_id"), 1);
+  const parentTitleId = parseInteger(params.get("parent_title_id"), 1);
   const imdbId = parseExternalId(params.get("imdb_id")?.trim());
   const tmdbId = parseExternalId(params.get("tmdb_id")?.trim());
   const parentImdbId = parseExternalId(params.get("parent_imdb_id")?.trim());
@@ -36,7 +37,13 @@ export async function GET(request: NextRequest) {
   const episode = parseInteger(params.get("episode"), 1);
   const page = parseInteger(params.get("page"), 1);
 
-  if (titleId === null || season === null || episode === null || page === null) {
+  if (
+    titleId === null ||
+    parentTitleId === null ||
+    season === null ||
+    episode === null ||
+    page === null
+  ) {
     return apiError(400, "bad_request", "Title ID, season, episode, and page must be valid integers");
   }
   if ((queryParam !== null && !query) || (moviehashParam !== null && !moviehash)) {
@@ -51,16 +58,11 @@ export async function GET(request: NextRequest) {
   if (moviehash && !/^[a-f0-9]{16}$/.test(moviehash)) {
     return apiError(400, "bad_request", "moviehash must be 16 hexadecimal characters");
   }
-  if ((season === undefined) !== (episode === undefined)) {
-    return apiError(400, "bad_request", "Season and episode must be provided together");
-  }
-  if ((parentImdbId || parentTmdbId) && season === undefined) {
-    return apiError(400, "bad_request", "Parent IDs require both season and episode");
-  }
   if (
     !query &&
     !moviehash &&
     titleId === undefined &&
+    parentTitleId === undefined &&
     !imdbId &&
     !tmdbId &&
     !parentImdbId &&
@@ -77,7 +79,7 @@ export async function GET(request: NextRequest) {
       .map((language) => language.trim().toLowerCase());
     if (
       languageCodes.length === 0 ||
-      languageCodes.some((language) => !/^[a-z]{2,3}$/.test(language))
+      languageCodes.some((language) => !/^[a-z]{2,3}(-[a-z]{2})?$/.test(language))
     ) {
       return apiError(400, "bad_request", "Languages must be comma-separated language codes");
     }
@@ -87,9 +89,9 @@ export async function GET(request: NextRequest) {
   const upstreamParams: Record<string, string> = {};
   if (query) upstreamParams.query = query;
   if (moviehash) upstreamParams.moviehash = moviehash;
-  if (titleId !== undefined) {
-    upstreamParams[season !== undefined ? "parent_feature_id" : "id"] = String(titleId);
-  }
+  // `id` matches one movie or episode. A whole show needs `parent_feature_id`.
+  if (titleId !== undefined) upstreamParams.id = String(titleId);
+  if (parentTitleId !== undefined) upstreamParams.parent_feature_id = String(parentTitleId);
   if (imdbId) upstreamParams.imdb_id = String(Number(imdbId));
   if (tmdbId) upstreamParams.tmdb_id = String(Number(tmdbId));
   if (parentImdbId) upstreamParams.parent_imdb_id = String(Number(parentImdbId));
