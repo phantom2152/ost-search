@@ -19,7 +19,12 @@ type NormalizedSubtitle = {
   id: string;
   language?: string;
   release?: string;
+  downloadCount?: number;
   moviehashMatch?: boolean;
+  trusted?: boolean;
+  hearingImpaired?: boolean;
+  aiTranslated?: boolean;
+  machineTranslated?: boolean;
   feature?: {
     title?: string;
     year?: number;
@@ -316,10 +321,24 @@ export function normalizeSubtitles(
 
     const language = stringValue(attributes.language);
     const release = stringValue(attributes.release);
+    const downloadCount = numberValue(attributes.download_count);
     if (language) subtitle.language = language;
     if (release) subtitle.release = release;
+    if (downloadCount !== undefined) subtitle.downloadCount = downloadCount;
     if (typeof attributes.moviehash_match === "boolean") {
       subtitle.moviehashMatch = attributes.moviehash_match;
+    }
+    if (typeof attributes.from_trusted === "boolean") {
+      subtitle.trusted = attributes.from_trusted;
+    }
+    if (typeof attributes.hearing_impaired === "boolean") {
+      subtitle.hearingImpaired = attributes.hearing_impaired;
+    }
+    if (typeof attributes.ai_translated === "boolean") {
+      subtitle.aiTranslated = attributes.ai_translated;
+    }
+    if (typeof attributes.machine_translated === "boolean") {
+      subtitle.machineTranslated = attributes.machine_translated;
     }
 
     if (isRecord(attributes.feature_details)) {

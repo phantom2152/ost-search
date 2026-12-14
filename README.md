@@ -26,5 +26,6 @@ or send `Authorization: Bearer <password>` to protected `/api/v1` endpoints.
 - `POST /api/v1/subtitles/{fileId}/download` streams one subtitle file. Quota is returned in `X-Quota-Remaining` and `X-Quota-Reset`.
 
 Each subtitle result includes every file with its `downloadFileId` (the OpenSubtitles `file_id`, distinct from the subtitle's `id`).
+Search results also include release, language, download count, hash-match, trusted, hearing-impaired, AI-translated, and machine-translated fields.
 
 All `/api/v1` endpoints accept the session cookie or `Authorization: Bearer <password>`.
