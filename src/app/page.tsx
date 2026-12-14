@@ -11,7 +11,7 @@ export default async function Home() {
   }
 
   return (
-    <main className="min-h-screen w-full space-y-8 px-4 py-6 sm:px-6 lg:px-8">
+    <main className="min-h-screen w-full space-y-4 px-4 pt-3 pb-24 sm:px-6 lg:px-8">
       <AppHeader />
       <SubtitleSearch />
     </main>

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { ResultList } from "@/components/search/result-list";
 import { EMPTY_OPTIONS, SearchOptions, type Options } from "@/components/search/search-options";
-import { SelectionPanel } from "@/components/search/selection-panel";
+import { SelectionPopover } from "@/components/search/selection-popover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useDownloads, type FileRef } from "@/hooks/use-downloads";
@@ -39,7 +39,7 @@ export function SubtitleSearch() {
   const [lastSearch, setLastSearch] = useState("");
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
-  const { quota, busy, message, download } = useDownloads();
+  const { quota, busy, message, progress, download } = useDownloads();
 
   async function run(search: string, page: number) {
     setSearching(true);
@@ -91,30 +91,34 @@ export function SubtitleSearch() {
   const pagination = results?.pagination;
 
   return (
-    <div className="space-y-4">
-      <form onSubmit={submit} className="space-y-3">
-        <div className="flex gap-3">
-          <div className="min-w-0 flex-1">
-            <Input
-              prefix="$"
-              aria-label="Movie or show name"
-              placeholder="movie or show name..."
-              value={query}
-              onChange={(event) => changeQuery(event.target.value)}
-            />
+    <div className="space-y-3">
+      <h1 className="sr-only">Subtitle search</h1>
+      <search>
+        <form onSubmit={submit} className="space-y-2">
+          <div className="flex gap-2">
+            <div className="min-w-0 flex-1">
+              <Input
+                prefix="$"
+                type="search"
+                aria-label="Movie or show name"
+                placeholder="movie or show name..."
+                value={query}
+                onChange={(event) => changeQuery(event.target.value)}
+              />
+            </div>
+            <Button type="submit" variant="primary" disabled={searching}>
+              {searching ? "searching..." : "search ↵"}
+            </Button>
           </div>
-          <Button type="submit" variant="primary" disabled={searching}>
-            {searching ? "searching..." : "search ↵"}
-          </Button>
-        </div>
-        <SearchOptions
-          query={query}
-          languages={languages}
-          onLanguagesChange={(value) => setLanguages(() => value)}
-          options={options}
-          onChange={(patch) => setOptions((current) => ({ ...current, ...patch }))}
-        />
-      </form>
+          <SearchOptions
+            query={query}
+            languages={languages}
+            onLanguagesChange={(value) => setLanguages(() => value)}
+            options={options}
+            onChange={(patch) => setOptions((current) => ({ ...current, ...patch }))}
+          />
+        </form>
+      </search>
 
       {(error || message) && (
         <p role="alert" className="text-sm text-danger">
@@ -122,12 +126,22 @@ export function SubtitleSearch() {
         </p>
       )}
 
-      {quota.remaining !== undefined && (
-        <p className="text-right text-xs text-muted">
-          {quota.remaining} downloads left
-          {quota.reset && ` · resets ${new Date(quota.reset).toLocaleString()}`}
+      <div className="flex flex-wrap justify-between gap-2 text-xs text-muted">
+        <p role="status">
+          {searching ? "searching..." : pagination && `${pagination.totalCount} results`}
         </p>
-      )}
+        {quota.remaining !== undefined && (
+          <p>
+            {quota.remaining} downloads left
+            {quota.reset && (
+              <>
+                {" · resets "}
+                <time dateTime={quota.reset}>{new Date(quota.reset).toLocaleString()}</time>
+              </>
+            )}
+          </p>
+        )}
+      </div>
 
       {results && results.subtitles.length === 0 && (
         <p className="text-sm text-muted">No subtitles found. Try changing the options.</p>
@@ -163,11 +177,11 @@ export function SubtitleSearch() {
         </div>
       )}
 
-      {/* Last in the column so it can stick to the bottom of the screen. */}
       {selected.length > 0 && (
-        <SelectionPanel
+        <SelectionPopover
           files={selected}
           busy={busy}
+          progress={progress}
           onRemove={toggle}
           onClear={() => setSelected(() => NO_SELECTION)}
           onDownload={() => download(selected)}

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function AppHeader() {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border py-4">
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-3">
       <Link
         href="/"
         className="inline-flex items-center gap-2 rounded-lg text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -14,7 +14,7 @@ export function AppHeader() {
         <span className="font-bold">ost-search</span>
       </Link>
       <div className="flex items-center gap-4">
-        <span className="text-sm text-muted">subtitle search</span>
+        <span className="hidden text-xs text-muted sm:inline">subtitle search</span>
         <LogoutButton variant="secondary" />
       </div>
     </header>

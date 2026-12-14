@@ -31,6 +31,7 @@ export function useDownloads() {
   const [quota, setQuota] = useStoredState("ost.quota", NO_QUOTA);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [progress, setProgress] = useState({ done: 0, total: 0 });
   const running = useRef(false);
 
   function remember(next?: Quota) {
@@ -42,6 +43,7 @@ export function useDownloads() {
     running.current = true;
     setBusy(true);
     setMessage("");
+    setProgress({ done: 0, total: files.length });
 
     const fetched: Array<{ file: FileRef; blob: Blob }> = [];
     let failure = "";
@@ -52,6 +54,7 @@ export function useDownloads() {
         const result = await fetchSubtitleFile(file.downloadFileId);
         remember(result.quota);
         fetched.push({ file, blob: result.blob });
+        setProgress({ done: fetched.length, total: files.length });
         if (result.quota?.remaining === 0) {
           if (fetched.length < files.length) failure = "Download quota used up";
           break;
@@ -90,5 +93,5 @@ export function useDownloads() {
     if (expired) goToLogin();
   }
 
-  return { quota, busy, message, download };
+  return { quota, busy, message, progress, download };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError, findTitles, goToLogin, type Title } from "@/lib/api-client";
@@ -45,10 +45,9 @@ export function SearchOptions({
   options,
   onChange,
 }: SearchOptionsProps) {
-  const [matches, setMatches] = useState<{ query: string; titles: Title[] } | null>(null);
+  const [titles, setTitles] = useState<Title[]>([]);
   const [status, setStatus] = useState("");
-  // Matches for an earlier name are hidden once the name changes.
-  const titles = matches?.query === query.trim() ? matches.titles : null;
+  const dialog = useRef<HTMLDialogElement>(null);
 
   async function lookUpTitle() {
     const name = query.trim();
@@ -56,10 +55,12 @@ export function SearchOptions({
       setStatus("Type at least 3 characters above first");
       return;
     }
+    setTitles([]);
     setStatus("Looking...");
+    dialog.current?.showModal();
     try {
       const found = await findTitles(name);
-      setMatches({ query: name, titles: found });
+      setTitles(found);
       setStatus(found.length ? "" : "No matching titles");
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) goToLogin();
@@ -89,13 +90,13 @@ export function SearchOptions({
     .join(" · ");
 
   return (
-    <details className="rounded-lg border border-border">
-      <summary className="cursor-pointer px-4 py-3 text-sm text-muted focus-visible:outline-2 focus-visible:outline-accent">
-        options · {summary}
-      </summary>
-      <div className="space-y-4 border-t border-border p-4 text-sm">
-        <div className="grid gap-3 sm:grid-cols-[1fr_8rem_8rem]">
-          <label className="space-y-1 text-muted">
+    <>
+      <details className="text-sm">
+        <summary className="w-fit cursor-pointer rounded py-1 text-xs text-muted focus-visible:outline-2 focus-visible:outline-accent">
+          options · {summary}
+        </summary>
+        <div className="mt-1 flex flex-wrap items-end gap-3 rounded-lg border border-border p-3">
+          <label className="w-40 space-y-1 text-xs text-muted">
             languages
             <Input
               value={languages}
@@ -103,7 +104,7 @@ export function SearchOptions({
               placeholder="en,es,pt-br"
             />
           </label>
-          <label className="space-y-1 text-muted">
+          <label className="w-20 space-y-1 text-xs text-muted">
             season
             <Input
               type="number"
@@ -112,7 +113,7 @@ export function SearchOptions({
               onChange={(event) => onChange({ season: event.target.value })}
             />
           </label>
-          <label className="space-y-1 text-muted">
+          <label className="w-20 space-y-1 text-xs text-muted">
             episode
             <Input
               type="number"
@@ -121,52 +122,70 @@ export function SearchOptions({
               onChange={(event) => onChange({ episode: event.target.value })}
             />
           </label>
-        </div>
-
-        <label className="block space-y-1 text-muted">
-          match a video file (it is never uploaded)
-          <input
-            type="file"
-            accept="video/*,.mkv,.ts"
-            onChange={pickVideo}
-            className="block w-full file:mr-3 file:rounded-lg file:border file:border-border file:bg-surface file:px-3 file:py-2 file:text-fg"
-          />
-        </label>
-
-        <div className="space-y-2">
-          <Button type="button" onClick={lookUpTitle}>
+          <label className="space-y-1 text-xs text-muted">
+            match a video (never uploaded)
+            <input
+              type="file"
+              accept="video/*,.mkv,.ts"
+              onChange={pickVideo}
+              className="block h-9 max-w-full file:mr-2 file:h-9 file:rounded-lg file:border file:border-border file:bg-surface file:px-3 file:text-fg pointer-coarse:h-11 pointer-coarse:file:h-11"
+            />
+          </label>
+          <Button type="button" onClick={lookUpTitle} aria-haspopup="dialog">
             find exact title
           </Button>
           {options.title && (
-            <Button type="button" className="ml-2" onClick={() => onChange({ title: null })}>
+            <Button type="button" onClick={() => onChange({ title: null })}>
               clear title
             </Button>
           )}
-          {status && <p className="text-muted">{status}</p>}
-          {titles && titles.length > 0 && (
-            <ul className="max-h-64 overflow-y-auto rounded-lg border border-border">
-              {titles.map((title) => {
-                const active = options.title?.id === title.id;
-                return (
-                  <li key={title.id} className="border-b border-border last:border-0">
-                    <button
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => onChange({ title })}
-                      className="flex w-full flex-wrap justify-between gap-2 px-3 py-2 text-left hover:bg-surface aria-pressed:text-accent"
-                    >
-                      <span>
-                        {title.title} {title.year && `(${title.year})`} · {title.type}
-                      </span>
-                      <span className="text-muted">{titleIds(title)}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+          {status && titles.length === 0 && (
+            <p role="status" className="w-full text-xs text-muted">
+              {status}
+            </p>
           )}
         </div>
-      </div>
-    </details>
+      </details>
+
+      <dialog
+        ref={dialog}
+        aria-labelledby="titles-heading"
+        className="m-auto w-[min(40rem,calc(100%-2rem))] rounded-lg border border-border bg-surface text-fg backdrop:bg-bg/80"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-border p-2 pl-4">
+          <h2 id="titles-heading" className="text-sm font-semibold">
+            matching titles
+          </h2>
+          <Button type="button" onClick={() => dialog.current?.close()}>
+            close
+          </Button>
+        </div>
+        {status && (
+          <p role="status" className="p-4 text-sm text-muted">
+            {status}
+          </p>
+        )}
+        <ul className="max-h-[60vh] overflow-y-auto">
+          {titles.map((title) => (
+            <li key={title.id} className="border-b border-border last:border-0">
+              <button
+                type="button"
+                aria-pressed={options.title?.id === title.id}
+                onClick={() => {
+                  onChange({ title });
+                  dialog.current?.close();
+                }}
+                className="flex w-full flex-wrap justify-between gap-x-4 px-4 py-2 text-left text-sm hover:bg-fg/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent aria-pressed:text-accent"
+              >
+                <span>
+                  {title.title} {title.year ? `(${title.year})` : ""} · {title.type}
+                </span>
+                <span className="text-xs text-muted">{titleIds(title)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </dialog>
+    </>
   );
 }
