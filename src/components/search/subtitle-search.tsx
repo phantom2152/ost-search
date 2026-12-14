@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { ResultList } from "@/components/search/result-list";
 import { EMPTY_OPTIONS, SearchOptions, type Options } from "@/components/search/search-options";
+import { SelectionPanel } from "@/components/search/selection-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useDownloads, type FileRef } from "@/hooks/use-downloads";
@@ -128,18 +129,6 @@ export function SubtitleSearch() {
         </p>
       )}
 
-      {selected.length > 0 && (
-        <div className="sticky top-0 flex flex-wrap items-center gap-3 rounded-lg border border-accent bg-bg p-3 text-sm">
-          <span className="mr-auto">{selected.length} selected</span>
-          <Button type="button" onClick={() => setSelected(() => NO_SELECTION)} disabled={busy}>
-            clear
-          </Button>
-          <Button type="button" variant="primary" disabled={busy} onClick={() => download(selected)}>
-            {busy ? "downloading..." : "download selected"}
-          </Button>
-        </div>
-      )}
-
       {results && results.subtitles.length === 0 && (
         <p className="text-sm text-muted">No subtitles found. Try changing the options.</p>
       )}
@@ -172,6 +161,17 @@ export function SubtitleSearch() {
             next
           </Button>
         </div>
+      )}
+
+      {/* Last in the column so it can stick to the bottom of the screen. */}
+      {selected.length > 0 && (
+        <SelectionPanel
+          files={selected}
+          busy={busy}
+          onRemove={toggle}
+          onClear={() => setSelected(() => NO_SELECTION)}
+          onDownload={() => download(selected)}
+        />
       )}
     </div>
   );

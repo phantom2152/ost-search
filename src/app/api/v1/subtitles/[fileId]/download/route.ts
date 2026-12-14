@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth/guard";
+import { withSubtitleExtension } from "@/lib/file-name";
 import { apiError } from "@/lib/http";
 import {
   fetchOpenSubtitlesJson,
@@ -19,7 +20,7 @@ function safeFileName(fileName: string, fileId: number): string {
     .replace(/[\r\n"]/g, "_")
     .replace(/[^a-zA-Z0-9._-]/g, "_")
     .slice(0, 180);
-  return safe || `subtitle-${fileId}.srt`;
+  return withSubtitleExtension(safe || `subtitle-${fileId}`);
 }
 
 function validDownloadUrl(value: string): URL | undefined {

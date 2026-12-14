@@ -4,6 +4,7 @@ import { downloadZip } from "client-zip";
 import { useRef, useState } from "react";
 import { useStoredState } from "@/hooks/use-stored-state";
 import { ApiError, fetchSubtitleFile, goToLogin, type Quota } from "@/lib/api-client";
+import { withSubtitleExtension } from "@/lib/file-name";
 
 export type FileRef = { downloadFileId: number; fileName: string };
 
@@ -19,7 +20,7 @@ function save(blob: Blob, fileName: string) {
 }
 
 function uniqueName(file: FileRef, used: Set<string>): string {
-  const safe = file.fileName.replace(/[\\/\u0000-\u001f]/g, "_");
+  const safe = withSubtitleExtension(file.fileName.replace(/[\\/\u0000-\u001f]/g, "_"));
   const name = used.has(safe.toLowerCase()) ? `${file.downloadFileId}-${safe}` : safe;
   used.add(name.toLowerCase());
   return name;
@@ -66,7 +67,7 @@ export function useDownloads() {
 
     try {
       if (files.length === 1 && fetched.length === 1) {
-        save(fetched[0].blob, fetched[0].file.fileName);
+        save(fetched[0].blob, withSubtitleExtension(fetched[0].file.fileName));
       } else if (fetched.length > 0) {
         const used = new Set<string>();
         const entries = fetched.map(({ file, blob }) => ({
