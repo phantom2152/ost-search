@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,32 +36,41 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-3">
-        <label htmlFor="password" className="block font-medium">
-          Password
-        </label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          autoFocus
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          className="w-full rounded border px-3 py-2"
-        />
+      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-5">
+        <h1 className="text-center text-2xl font-bold">
+          <span className="text-accent" aria-hidden="true">
+            &gt;
+          </span>{" "}
+          ost-search
+        </h1>
+        <div className="space-y-2">
+          <label htmlFor="password" className="block text-sm text-muted">
+            password
+          </label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            autoFocus
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            prefix="$"
+          />
+        </div>
         {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
+          <p role="alert" className="text-sm text-danger">
+            {error.toLowerCase()}
           </p>
         )}
-        <button
+        <Button
           type="submit"
           disabled={loading}
-          className="w-full rounded border px-3 py-2 disabled:opacity-50"
+          variant="primary"
+          className="w-full"
         >
-          {loading ? "Checking..." : "Log in"}
-        </button>
+          {loading ? "checking..." : "login ↵"}
+        </Button>
       </form>
     </main>
   );
